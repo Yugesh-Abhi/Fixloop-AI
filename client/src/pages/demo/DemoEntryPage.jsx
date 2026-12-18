@@ -1,18 +1,33 @@
 
 import { useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { AlertCircle, LoaderCircle, ShieldCheck } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import {
+  AlertCircle,
+  LoaderCircle,
+  ShieldCheck,
+} from 'lucide-react';
+
 import { useDemo } from '../../context/DemoContext';
 import { Button } from '../../components/ui/Button';
 
 export default function DemoEntryPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+
   const { startDemo, isActive, loading, error } = useDemo();
+
   const startedRef = useRef(false);
+
+  // Restore the page the user was viewing before refresh.
+  const returnTo =
+    typeof location.state?.from === 'string' &&
+    location.state.from.startsWith('/demo/')
+      ? location.state.from
+      : '/demo/dashboard';
 
   useEffect(() => {
     if (isActive) {
-      navigate('/demo/dashboard', { replace: true });
+      navigate(returnTo, { replace: true });
       return;
     }
 
@@ -21,17 +36,23 @@ export default function DemoEntryPage() {
     startedRef.current = true;
 
     startDemo()
-      .then(() => navigate('/demo/dashboard', { replace: true }))
+      .then(() => {
+        navigate(returnTo, { replace: true });
+      })
       .catch(() => {
         startedRef.current = false;
       });
-  }, [isActive, navigate, startDemo]);
+  }, [isActive, navigate, startDemo, returnTo]);
 
   const retry = () => {
+    if (startedRef.current || loading) return;
+
     startedRef.current = true;
 
     startDemo()
-      .then(() => navigate('/demo/dashboard', { replace: true }))
+      .then(() => {
+        navigate(returnTo, { replace: true });
+      })
       .catch(() => {
         startedRef.current = false;
       });
@@ -76,9 +97,11 @@ export default function DemoEntryPage() {
         ) : (
           <div className="mt-8">
             <LoaderCircle className="mx-auto h-6 w-6 animate-spin text-violet-300" />
+
             <p className="mt-4 text-sm text-slate-300">
               Preparing your isolated demo workspace...
             </p>
+
             <p className="mt-2 text-xs text-slate-500">
               Loading synthetic incidents and investigation history.
             </p>

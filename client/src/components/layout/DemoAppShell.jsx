@@ -1,6 +1,13 @@
 
 import { useState } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import {
+  Link,
+  NavLink,
+  Outlet,
+  useNavigate,
+  useLocation,
+  Navigate,
+} from 'react-router-dom';
 import {
   Activity,
   BrainCircuit,
@@ -62,6 +69,8 @@ export default function DemoAppShell() {
   const [resetError, setResetError] = useState('');
 
   const navigate = useNavigate();
+  const location = useLocation();
+
   const { workspace, resetWorkspace, isActive } = useDemo();
 
   const handleReset = async () => {
@@ -88,31 +97,16 @@ export default function DemoAppShell() {
     }
   };
 
-  // If the session expires or becomes unavailable,
-  // send the judge to the interactive demo entry page.
+  // Preserve the requested page during automatic session recovery.
   if (!isActive) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#080A12] px-5 text-center text-slate-300">
-        <div>
-          <ShieldCheck className="mx-auto mb-4 h-8 w-8 text-violet-300" />
-
-          <p className="text-lg font-semibold text-white">
-            Demo session unavailable
-          </p>
-
-          <p className="mt-2 text-sm text-slate-400">
-            Your isolated demo session may have expired.
-            Start a new session to continue exploring FixLoop AI.
-          </p>
-
-          <Button
-            className="mt-5"
-            onClick={() => navigate('/demo/start')}
-          >
-            Restart interactive demo
-          </Button>
-        </div>
-      </div>
+      <Navigate
+        to="/demo/start"
+        state={{
+          from: `${location.pathname}${location.search}${location.hash}`,
+        }}
+        replace
+      />
     );
   }
 
