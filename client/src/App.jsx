@@ -37,7 +37,7 @@ const DemoPage = lazy(() =>
   }))
 );
 
-// Application Pages
+// Production Application Pages
 const DashboardPage = lazy(() =>
   import('./pages/app/DashboardPage').then((m) => ({
     default: m.DashboardPage,
@@ -80,56 +80,104 @@ const NotFoundPage = lazy(() =>
   }))
 );
 
+// Demo Pages
+// These components use default exports.
+const DemoEntryPage = lazy(() =>
+  import('./pages/demo/DemoEntryPage')
+);
+
+const DemoDashboardPage = lazy(() =>
+  import('./pages/demo/DemoDashboardPage')
+);
+
+const DemoCasesPage = lazy(() =>
+  import('./pages/demo/DemoCasesPage')
+);
+
+const DemoNewCasePage = lazy(() =>
+  import('./pages/demo/DemoNewCasePage')
+);
+
+const DemoCaseDetailPage = lazy(() =>
+  import('./pages/demo/DemoCaseDetailPage')
+);
+
+const DemoMemoryPage = lazy(() =>
+  import('./pages/demo/DemoMemoryPage')
+);
+
+const DemoSettingsPage = lazy(() =>
+  import('./pages/demo/DemoSettingsPage')
+);
+
+// Demo Layouts
+const DemoAppShell = lazy(() =>
+  import('./components/layout/DemoAppShell')
+);
+
+const DemoRouteLayout = lazy(() =>
+  import('./components/layout/DemoRouteLayout').then((m) => ({
+    default: m.DemoRouteLayout,
+  }))
+);
+
 export function App() {
   return (
     <AuthProvider>
-      <OrgProvider>
-        <BrowserRouter>
-          <ErrorBoundary>
-            <Suspense
-              fallback={
-                <LoadingScreen message="Loading FixLoop AI..." />
-              }
-            >
-              <Routes>
-                {/* Public Routes */}
-                <Route path="/" element={<LandingPage />} />
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/signup" element={<SignupPage />} />
-                <Route path="/demo" element={<DemoPage />} />
+      <BrowserRouter>
+        <ErrorBoundary>
+          <Suspense fallback={<LoadingScreen message="Loading FixLoop AI..." />}>
+            <Routes>
+              {/* Public Pages */}
+              <Route path="/" element={<LandingPage />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/signup" element={<SignupPage />} />
 
-                {/* Protected Application Routes */}
-                <Route element={<ProtectedRoute />}>
+              {/* Public, read-only demo preview */}
+              <Route path="/demo" element={<DemoPage />} />
+
+              {/* Shared isolated demo session */}
+              <Route path="/demo/*" element={<DemoRouteLayout />}>
+                {/* Creates the isolated demo session */}
+                <Route path="start" element={<DemoEntryPage />} />
+
+                {/* Interactive demo workspace */}
+                <Route element={<DemoAppShell />}>
+                  <Route index element={<DemoDashboardPage />} />
+                  <Route path="dashboard" element={<DemoDashboardPage />} />
+                  <Route path="cases" element={<DemoCasesPage />} />
+                  <Route path="cases/new" element={<DemoNewCasePage />} />
+                  <Route
+                    path="cases/:caseId"
+                    element={<DemoCaseDetailPage />}
+                  />
+                  <Route path="memory" element={<DemoMemoryPage />} />
+                  <Route path="settings" element={<DemoSettingsPage />} />
+                </Route>
+              </Route>
+
+              {/* Production workspace */}
+              <Route element={<ProtectedRoute />}>
+                <Route element={<OrgProvider />}>
                   <Route element={<WorkspaceGate />}>
                     <Route element={<AppShell />}>
                       <Route
                         path="/dashboard"
                         element={<DashboardPage />}
                       />
-
-                      {/* All Incidents */}
-                      <Route
-                        path="/cases"
-                        element={<CasesPage />}
-                      />
-
-                      {/* Create Incident */}
+                      <Route path="/cases" element={<CasesPage />} />
                       <Route
                         path="/cases/new"
                         element={<NewCasePage />}
                       />
-
-                      {/* Incident Details */}
                       <Route
                         path="/cases/:caseId"
                         element={<CaseDetailPage />}
                       />
-
                       <Route
                         path="/memory"
                         element={<MemoryEvolutionPage />}
                       />
-
                       <Route
                         path="/settings"
                         element={<SettingsPage />}
@@ -137,14 +185,14 @@ export function App() {
                     </Route>
                   </Route>
                 </Route>
+              </Route>
 
-                {/* Fallback */}
-                <Route path="*" element={<NotFoundPage />} />
-              </Routes>
-            </Suspense>
-          </ErrorBoundary>
-        </BrowserRouter>
-      </OrgProvider>
+              {/* Not Found */}
+              <Route path="*" element={<NotFoundPage />} />
+            </Routes>
+          </Suspense>
+        </ErrorBoundary>
+      </BrowserRouter>
     </AuthProvider>
   );
 }

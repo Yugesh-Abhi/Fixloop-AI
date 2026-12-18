@@ -6,6 +6,7 @@ import { createIncidentsRouter } from '../modules/incidents/incidents.routes.js'
 import { createMeRouter, createOrgsRouter } from '../modules/orgs/orgs.routes.js';
 import { createInvestigationRouter } from '../modules/investigation/investigation.routes.js';
 import { createMemoryRouter } from '../modules/memory/memory.routes.js';
+import { createDemoRouter } from '../modules/demo/demo.routes.js';
 
 export function createApiRouter({
   authMiddleware,
@@ -15,6 +16,7 @@ export function createApiRouter({
   const router = Router();
 
   router.get('/health', getHealth);
+  router.use('/demo', createDemoRouter());
   router.use('/me', createMeRouter({ authMiddleware }));
   router.use(
     '/orgs',
